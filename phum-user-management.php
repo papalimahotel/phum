@@ -3,6 +3,7 @@
  * Plugin Name:       User Management
  * Description:       WordPress plugin for managing user login and menus.
  * Version:           0.9.0
+ * Update URI:        https://paul.hiles.ca/user-management
  * Requires at least: 6.3
  * Requires PHP:      8.1
  * Author:            Paul Hiles
