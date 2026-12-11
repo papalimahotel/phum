@@ -119,7 +119,7 @@ class PHUM_User_Management {
      */
     public function load_textdomain(): void {
         load_plugin_textdomain(
-            'user-management',
+            'phum',
             false,
             dirname( PHUM_BASE ) . '/languages/'
         );

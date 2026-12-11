@@ -1,4 +1,4 @@
-# User Management
+# PHUM
 
 A WordPress plugin for controlling the login experience and showing a
 logged-in account link on your site.
@@ -7,7 +7,7 @@ It does three things:
 
 - **Login redirect:** sends visitors who open `wp-login.php` to a custom login page you design.
 - **Account link:** a `[phum_account_link]` shortcode that shows a login icon to logged-out visitors and the user's name to logged-in visitors.
-- **Settings:** a single settings page under **Settings → User Management** for choosing the pages these features use.
+- **Settings:** a settings page under **Settings → PHUM** for choosing the pages these features use.
 
 Only WordPress's native login is supported. The plugin does not integrate with SSO or SAML providers.
 
@@ -18,16 +18,16 @@ Only WordPress's native login is supported. The plugin does not integrate with S
 
 ## Installation
 
-1. Download the plugin folder or the release `.zip`.
-2. In WordPress, go to **Plugins → Add New → Upload Plugin**, or copy the folder into `wp-content/plugins/`.
-3. Activate **User Management**.
-4. Go to **Settings → User Management** and configure the pages described below.
+1. Download the plugin folder or a release `.zip`.
+2. In WordPress, go to **Plugins → Add New → Upload Plugin**, or copy the `phum` folder into `wp-content/plugins/`.
+3. Activate **PHUM**.
+4. Go to **Settings → PHUM** and configure the pages described below.
 
 Deactivating the plugin keeps your settings. Deleting the plugin from the Plugins screen removes its settings (see [Uninstalling](#uninstalling)).
 
 ## Configuration
 
-All settings are on **Settings → User Management**.
+All settings are on **Settings → PHUM**.
 
 ### Login Redirect
 
@@ -94,13 +94,13 @@ Deleting the plugin from **Plugins** removes the `phum_options` and `phum_versio
 ### Project structure
 
 ```
-user-management/
-├── user-management.php          Plugin header, constants, bootstrap
+phum/
+├── phum.php                     Plugin header, constants, bootstrap
 ├── uninstall.php                Runs on plugin deletion
 ├── includes/
 │   ├── class-activator.php      Activation and default options
 │   ├── class-deactivator.php    Deactivation
-│   ├── class-user-management.php  Loads classes and registers hooks
+│   ├── class-phum.php           Loads classes and registers hooks
 │   ├── class-admin.php          Settings page and sanitization
 │   ├── class-login-redirect.php Redirects wp-login.php
 │   └── class-account-link.php   [phum_account_link] shortcode

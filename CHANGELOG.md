@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.1] - 2026-12-11
+
+### Changed
+
+- Plugin renamed from "User Management" to "PHUM". The text domain is now `phum`.
+- Settings submenu label and page title changed from "User Management" to "PHUM".
+- Main file renamed to `phum.php`, and the main class file renamed to `includes/class-phum.php`.
+- Settings page slug changed to `phum-settings`. The settings page URL is now `options-general.php?page=phum-settings`. This replaces the `phum-user-management-settings` slug introduced in 0.10.0.
+
 ## [0.10.0] - 2026-12-11
 
 ### Added
@@ -17,9 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The User Management settings page moved from a top-level admin menu to **Settings → User Management**.
-- The settings page URL is now `options-general.php?page=phum-user-management-settings`.
+- The settings page URL became `options-general.php?page=phum-user-management-settings`.
 - The `user_menu_id` option was removed. Account Link uses the shortcode, not a menu item swap.
-- Options are now prefixed `phum_`, and the text domain is `user-management`.
+- Options are now prefixed `phum_`.
 
 ### Removed
 
@@ -42,5 +51,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Navigation menu feature that replaced the Login item with the logged-in user's name, linked to the My Account page.
 - Settings page for the login redirect and user menu.
 
-[0.10.0]: https://github.com/OWNER/user-management/compare/v0.9.0...v0.10.0
-[0.9.0]: https://github.com/OWNER/user-management/releases/tag/v0.9.0
+[0.10.1]: https://github.com/papalimahotel/phum/compare/v0.10.0...v0.10.1
+[0.10.0]: https://github.com/papalimahotel/phum/compare/v0.9.0...v0.10.0
+[0.9.0]: https://github.com/papalimahotel/phum/releases/tag/v0.9.0

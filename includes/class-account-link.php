@@ -53,7 +53,7 @@ class PHUM_Account_Link {
         return sprintf(
             '<a class="phum-account-link phum-account-link--login" href="%s" aria-label="%s">%s</a>',
             esc_url( $this->login_url() ),
-            esc_attr__( 'Log in', 'user-management' ),
+            esc_attr__( 'Log in', 'phum' ),
             $this->login_icon()
         );
     }

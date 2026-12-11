@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class PHUM_Admin {
 
     /** @var string Settings page slug. */
-    private string $settings_slug = 'phum-user-management-settings';
+    private string $settings_slug = 'phum-settings';
 
     // =========================================================================
     // Admin Menus
@@ -26,8 +26,8 @@ class PHUM_Admin {
      */
     public function add_admin_menu(): void {
         add_options_page(
-            __( 'User Management', 'user-management' ),
-            __( 'User Management', 'user-management' ),
+            __( 'PHUM', 'phum' ),
+            __( 'PHUM', 'phum' ),
             'manage_options',
             $this->settings_slug,
             [ $this, 'render_settings_page' ]
@@ -57,55 +57,55 @@ class PHUM_Admin {
         // ── Login Redirect section ────────────────────────────────────────
         add_settings_section(
             'phum_login_redirect',
-            __( 'Login Redirect', 'user-management' ),
+            __( 'Login Redirect', 'phum' ),
             [ $this, 'render_login_redirect_section_desc' ],
             $this->settings_slug
         );
 
         add_settings_field(
             'login_redirect_page_id',
-            __( 'Custom Login Page', 'user-management' ),
+            __( 'Custom Login Page', 'phum' ),
             [ $this, 'render_page_select_field' ],
             $this->settings_slug,
             'phum_login_redirect',
             [
                 'label_for'   => 'login_redirect_page_id',
                 'option_key'  => 'login_redirect_page_id',
-                'description' => __( 'The page visitors are sent to when they navigate directly to /wp-login.php. Select the page that hosts your custom login form.', 'user-management' ),
+                'description' => __( 'The page visitors are sent to when they navigate directly to /wp-login.php. Select the page that hosts your custom login form.', 'phum' ),
             ]
         );
 
         // ── Account Link section ──────────────────────────────────────────
         add_settings_section(
             'phum_account_link',
-            __( 'Account Link', 'user-management' ),
+            __( 'Account Link', 'phum' ),
             [ $this, 'render_account_link_section_desc' ],
             $this->settings_slug
         );
 
         add_settings_field(
             'account_link_login_page_id',
-            __( 'Login Page', 'user-management' ),
+            __( 'Login Page', 'phum' ),
             [ $this, 'render_page_select_field' ],
             $this->settings_slug,
             'phum_account_link',
             [
                 'label_for'   => 'account_link_login_page_id',
                 'option_key'  => 'account_link_login_page_id',
-                'description' => __( 'The login icon shown to logged-out visitors links to this page.', 'user-management' ),
+                'description' => __( 'The login icon shown to logged-out visitors links to this page.', 'phum' ),
             ]
         );
 
         add_settings_field(
             'account_link_account_page_id',
-            __( 'My Account Page', 'user-management' ),
+            __( 'My Account Page', 'phum' ),
             [ $this, 'render_page_select_field' ],
             $this->settings_slug,
             'phum_account_link',
             [
                 'label_for'   => 'account_link_account_page_id',
                 'option_key'  => 'account_link_account_page_id',
-                'description' => __( 'The logged-in user\'s name links to this page.', 'user-management' ),
+                'description' => __( 'The logged-in user\'s name links to this page.', 'phum' ),
             ]
         );
     }
@@ -172,7 +172,7 @@ class PHUM_Admin {
                 <?php
                 settings_fields( 'phum_options_group' );
                 do_settings_sections( $this->settings_slug );
-                submit_button( __( 'Save Settings', 'user-management' ) );
+                submit_button( __( 'Save Settings', 'phum' ) );
                 ?>
             </form>
         </div>
@@ -193,7 +193,7 @@ class PHUM_Admin {
             . esc_html__(
                 'Controls where users are sent when they attempt to access /wp-login.php directly. '
                 . 'The logout action is always allowed through so users can sign out normally.',
-                'user-management'
+                'phum'
             )
             . '</p>';
     }
@@ -209,7 +209,7 @@ class PHUM_Admin {
                 'Place the [phum_account_link] shortcode where you want the account link to appear. '
                 . 'Logged-out visitors see a login icon linked to the Login Page. Logged-in users see '
                 . 'their name linked to the My Account Page.',
-                'user-management'
+                'phum'
             )
             . '</p>';
     }
@@ -234,7 +234,7 @@ class PHUM_Admin {
         ] );
         ?>
         <select id="<?php echo $id; ?>" name="<?php echo $name; ?>">
-            <option value="0"><?php esc_html_e( '— Select a page —', 'user-management' ); ?></option>
+            <option value="0"><?php esc_html_e( '— Select a page —', 'phum' ); ?></option>
             <?php foreach ( $pages as $page ) : ?>
                 <option value="<?php echo esc_attr( $page->ID ); ?>" <?php selected( $selected, $page->ID ); ?>>
                     <?php echo esc_html( $page->post_title ); ?>
@@ -261,7 +261,7 @@ class PHUM_Admin {
         $settings_link = sprintf(
             '<a href="%s">%s</a>',
             esc_url( $this->settings_url() ),
-            esc_html__( 'Settings', 'user-management' )
+            esc_html__( 'Settings', 'phum' )
         );
 
         array_unshift( $links, $settings_link );
@@ -285,7 +285,7 @@ class PHUM_Admin {
      */
     private function require_capability(): void {
         if ( ! current_user_can( 'manage_options' ) ) {
-            wp_die( esc_html__( 'You do not have permission to access this page.', 'user-management' ) );
+            wp_die( esc_html__( 'You do not have permission to access this page.', 'phum' ) );
         }
     }
 }
