@@ -30,11 +30,11 @@ class PHUM_User_Management {
     private PHUM_Login_Redirect $login_redirect;
 
     /**
-     * User menu feature handler.
+     * Account link shortcode handler.
      *
-     * @var PHUM_User_Menu
+     * @var PHUM_Account_Link
      */
-    private PHUM_User_Menu $user_menu;
+    private PHUM_Account_Link $account_link;
 
     // ── Boot ─────────────────────────────────────────────────────────────────
 
@@ -57,11 +57,11 @@ class PHUM_User_Management {
 
         // Feature classes.
         require_once PHUM_DIR . 'includes/class-login-redirect.php';
-        require_once PHUM_DIR . 'includes/class-user-menu.php';
+        require_once PHUM_DIR . 'includes/class-account-link.php';
 
         $this->admin          = new PHUM_Admin();
         $this->login_redirect = new PHUM_Login_Redirect();
-        $this->user_menu      = new PHUM_User_Menu();
+        $this->account_link   = new PHUM_Account_Link();
     }
 
     // ── Hook registration ────────────────────────────────────────────────────
@@ -85,7 +85,7 @@ class PHUM_User_Management {
      */
     private function define_admin_hooks(): void {
 
-        // ── Menus ─────────────────────────────────────────────────────────
+        // ── Settings page ─────────────────────────────────────────────────
         add_action( 'admin_menu', [ $this->admin, 'add_admin_menu' ] );
 
         // ── Settings API ──────────────────────────────────────────────────
@@ -105,8 +105,9 @@ class PHUM_User_Management {
      */
     private function define_public_hooks(): void {
 
-        // ── User Menu ──────────────────────────────────────────────────────
-        add_filter( 'wp_nav_menu_objects', [ $this->user_menu, 'filter_menu_items' ], 10, 2 );
+        // ── Account Link shortcode ─────────────────────────────────────────
+        // Shortcodes must be registered on init, not directly in the constructor.
+        add_action( 'init', [ $this->account_link, 'register' ] );
     }
 
     // ── i18n ─────────────────────────────────────────────────────────────────

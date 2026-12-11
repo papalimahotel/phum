@@ -47,18 +47,18 @@ class PHUM_Activator {
         return [
 
             // ── Login Redirect ────────────────────────────────────────────
-            // WordPress page ID of the custom login page.
-            // 0 = not configured.
+            // WordPress page ID of the custom login page that wp-login.php
+            // requests are redirected to. 0 = not configured.
             'login_redirect_page_id' => 0,
 
-            // ── User Menu ─────────────────────────────────────────────────
-            // WordPress nav menu term ID of the menu to manage.
+            // ── Account Link ──────────────────────────────────────────────
+            // WordPress page ID the login icon links to when logged out.
             // 0 = not configured.
-            'user_menu_id' => 0,
+            'account_link_login_page_id' => 0,
 
-            // WordPress page ID of the My Account page.
+            // WordPress page ID the user's name links to when logged in.
             // 0 = not configured.
-            'user_menu_account_page_id' => 0,
+            'account_link_account_page_id' => 0,
 
         ];
     }

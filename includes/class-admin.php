@@ -75,37 +75,37 @@ class PHUM_Admin {
             ]
         );
 
-        // ── User Menu section ─────────────────────────────────────────────
+        // ── Account Link section ──────────────────────────────────────────
         add_settings_section(
-            'phum_user_menu',
-            __( 'User Menu', 'user-management' ),
-            [ $this, 'render_user_menu_section_desc' ],
+            'phum_account_link',
+            __( 'Account Link', 'user-management' ),
+            [ $this, 'render_account_link_section_desc' ],
             $this->settings_slug
         );
 
         add_settings_field(
-            'user_menu_id',
-            __( 'Menu', 'user-management' ),
-            [ $this, 'render_menu_select_field' ],
+            'account_link_login_page_id',
+            __( 'Login Page', 'user-management' ),
+            [ $this, 'render_page_select_field' ],
             $this->settings_slug,
-            'phum_user_menu',
+            'phum_account_link',
             [
-                'label_for'   => 'user_menu_id',
-                'option_key'  => 'user_menu_id',
-                'description' => __( 'The WordPress nav menu to manage. When a logged-in user visits the site, the Login item in this menu will be replaced with their full name.', 'user-management' ),
+                'label_for'   => 'account_link_login_page_id',
+                'option_key'  => 'account_link_login_page_id',
+                'description' => __( 'The login icon shown to logged-out visitors links to this page.', 'user-management' ),
             ]
         );
 
         add_settings_field(
-            'user_menu_account_page_id',
+            'account_link_account_page_id',
             __( 'My Account Page', 'user-management' ),
             [ $this, 'render_page_select_field' ],
             $this->settings_slug,
-            'phum_user_menu',
+            'phum_account_link',
             [
-                'label_for'   => 'user_menu_account_page_id',
-                'option_key'  => 'user_menu_account_page_id',
-                'description' => __( 'The page the user\'s name in the menu will link to when they are logged in.', 'user-management' ),
+                'label_for'   => 'account_link_account_page_id',
+                'option_key'  => 'account_link_account_page_id',
+                'description' => __( 'The logged-in user\'s name links to this page.', 'user-management' ),
             ]
         );
     }
@@ -199,48 +199,19 @@ class PHUM_Admin {
     }
 
     /**
-     * Description for the User Menu section.
+     * Description for the Account Link section.
      *
      * @return void
      */
-    public function render_user_menu_section_desc(): void {
+    public function render_account_link_section_desc(): void {
         echo '<p>'
             . esc_html__(
-                'Controls the navigation menu shown to logged-in vs logged-out visitors. '
-                . 'When logged out the menu displays normally. When logged in, the Login '
-                . 'item is replaced with the user\'s full name linked to their My Account page.',
+                'Place the [phum_account_link] shortcode where you want the account link to appear. '
+                . 'Logged-out visitors see a login icon linked to the Login Page. Logged-in users see '
+                . 'their name linked to the My Account Page.',
                 'user-management'
             )
             . '</p>';
-    }
-
-    /**
-     * Reusable nav menu selector field renderer.
-     *
-     * @param  array<string, string> $args  Arguments from add_settings_field().
-     * @return void
-     */
-    public function render_menu_select_field( array $args ): void {
-        $options  = (array) get_option( PHUM_OPTIONS_KEY, [] );
-        $key      = $args['option_key'];
-        $selected = isset( $options[ $key ] ) ? (int) $options[ $key ] : 0;
-        $id       = esc_attr( $args['label_for'] );
-        $name     = esc_attr( PHUM_OPTIONS_KEY . '[' . $key . ']' );
-
-        $menus = wp_get_nav_menus( [ 'orderby' => 'name' ] );
-        ?>
-        <select id="<?php echo $id; ?>" name="<?php echo $name; ?>">
-            <option value="0"><?php esc_html_e( '— Select a menu —', 'user-management' ); ?></option>
-            <?php foreach ( $menus as $menu ) : ?>
-                <option value="<?php echo esc_attr( $menu->term_id ); ?>" <?php selected( $selected, $menu->term_id ); ?>>
-                    <?php echo esc_html( $menu->name ); ?>
-                </option>
-            <?php endforeach; ?>
-        </select>
-        <?php if ( ! empty( $args['description'] ) ) : ?>
-            <p class="description"><?php echo esc_html( $args['description'] ); ?></p>
-        <?php endif; ?>
-        <?php
     }
 
     /**
