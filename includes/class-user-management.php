@@ -1,0 +1,142 @@
+<?php
+/**
+ * Core plugin class.
+ *
+ * Loads all dependencies and wires every action/filter hook in one place,
+ * keeping hook registration separate from business logic.
+ *
+ * @package    PHUM_User_Management
+ * @subpackage PHUM_User_Management/includes
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+class PHUM_User_Management {
+
+    /**
+     * Admin-area handler.
+     *
+     * @var PHUM_Admin
+     */
+    private PHUM_Admin $admin;
+
+    /**
+     * Login redirect feature handler.
+     *
+     * @var PHUM_Login_Redirect
+     */
+    private PHUM_Login_Redirect $login_redirect;
+
+    /**
+     * User menu feature handler.
+     *
+     * @var PHUM_User_Menu
+     */
+    private PHUM_User_Menu $user_menu;
+
+    // ── Boot ─────────────────────────────────────────────────────────────────
+
+    /**
+     * Constructor: load class files and instantiate handlers.
+     */
+    public function __construct() {
+        $this->load_dependencies();
+    }
+
+    /**
+     * Include class files and create handler objects.
+     *
+     * @return void
+     */
+    private function load_dependencies(): void {
+
+        // Admin handler.
+        require_once PHUM_DIR . 'includes/class-admin.php';
+
+        // Feature classes.
+        require_once PHUM_DIR . 'includes/class-login-redirect.php';
+        require_once PHUM_DIR . 'includes/class-user-menu.php';
+
+        $this->admin          = new PHUM_Admin();
+        $this->login_redirect = new PHUM_Login_Redirect();
+        $this->user_menu      = new PHUM_User_Menu();
+    }
+
+    // ── Hook registration ────────────────────────────────────────────────────
+
+    /**
+     * Register hooks that fire on every request (admin and public alike).
+     *
+     * @return void
+     */
+    private function define_global_hooks(): void {
+
+        // ── Login Redirect ─────────────────────────────────────────────────
+        // Priority 1 fires early, before most other plugins can interfere.
+        add_action( 'init', [ $this->login_redirect, 'redirect_login_page' ], 1 );
+    }
+
+    /**
+     * Register all admin-area hooks.
+     *
+     * @return void
+     */
+    private function define_admin_hooks(): void {
+
+        // ── Menus ─────────────────────────────────────────────────────────
+        add_action( 'admin_menu', [ $this->admin, 'add_admin_menu' ] );
+
+        // ── Settings API ──────────────────────────────────────────────────
+        add_action( 'admin_init', [ $this->admin, 'register_settings' ] );
+
+        // ── Plugin list "Settings" quick-link ─────────────────────────────
+        add_filter(
+            'plugin_action_links_' . PHUM_BASE,
+            [ $this->admin, 'add_action_links' ]
+        );
+    }
+
+    /**
+     * Register all public-facing hooks.
+     *
+     * @return void
+     */
+    private function define_public_hooks(): void {
+
+        // ── User Menu ──────────────────────────────────────────────────────
+        add_filter( 'wp_nav_menu_objects', [ $this->user_menu, 'filter_menu_items' ], 10, 2 );
+    }
+
+    // ── i18n ─────────────────────────────────────────────────────────────────
+
+    /**
+     * Load the plugin text domain for translations.
+     *
+     * @return void
+     */
+    public function load_textdomain(): void {
+        load_plugin_textdomain(
+            'user-management',
+            false,
+            dirname( PHUM_BASE ) . '/languages/'
+        );
+    }
+
+    // ── Entry point ──────────────────────────────────────────────────────────
+
+    /**
+     * Wire up all hooks and start the plugin.
+     *
+     * Called once from the phum_user_management() bootstrap function.
+     *
+     * @return void
+     */
+    public function run(): void {
+        add_action( 'plugins_loaded', [ $this, 'load_textdomain' ] );
+        $this->define_global_hooks();
+        $this->define_admin_hooks();
+        $this->define_public_hooks();
+    }
+}

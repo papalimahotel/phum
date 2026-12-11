@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       User Management
  * Description:       WordPress plugin for managing user login and menus.
- * Version:           0.0.9
+ * Version:           0.9.0
  * Requires at least: 6.3
  * Requires PHP:      8.1
  * Author:            Paul Hiles
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // ── Plugin-wide constants ─────────────────────────────────────────────────────
 
-define( 'PHUM_VERSION',     '0.0.9' );
+define( 'PHUM_VERSION',     '0.9.0' );
 define( 'PHUM_FILE',        __FILE__ );
 define( 'PHUM_DIR',         plugin_dir_path( __FILE__ ) );
 define( 'PHUM_URL',         plugin_dir_url( __FILE__ ) );
