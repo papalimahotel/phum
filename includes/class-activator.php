@@ -76,17 +76,12 @@ class PHUM_Activator {
     public static function default_options(): array {
         return [
 
-            // ── Login Redirect ────────────────────────────────────────────
-            // WordPress page ID of the custom login page that wp-login.php
-            // requests are redirected to. 0 = not configured.
+            // ── Custom Pages ──────────────────────────────────────────────
+            // WordPress page ID of the login page. Used by the login redirect
+            // and by the logged-out login icon. 0 = not configured.
             'login_redirect_page_id' => 0,
 
-            // ── Account Link ──────────────────────────────────────────────
-            // WordPress page ID the login icon links to when logged out.
-            // 0 = not configured.
-            'account_link_login_page_id' => 0,
-
-            // WordPress page ID the user's name links to when logged in.
+            // WordPress page ID the logged-in user's name links to.
             // 0 = not configured.
             'account_link_account_page_id' => 0,
 

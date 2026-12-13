@@ -18,6 +18,9 @@ class PHUM_Admin {
     /** @var string Query parameter used for the recovery bypass. */
     private const BYPASS_PARAM_NAME = 'phum_bypass';
 
+    /** @var string Action name for the admin-post handler that regenerates the key. */
+    private const REGENERATE_ACTION = 'phum_regenerate_key';
+
     // =========================================================================
     // Admin Menus
     // =========================================================================
@@ -46,6 +49,9 @@ class PHUM_Admin {
     /**
      * Register settings, sections, and fields via the WordPress Settings API.
      *
+     * The Recovery panel is not registered here. It sits outside the settings
+     * form, so it is rendered directly by render_settings_page().
+     *
      * @return void
      */
     public function register_settings(): void {
@@ -59,45 +65,24 @@ class PHUM_Admin {
             ]
         );
 
-        // ── Login Redirect section ────────────────────────────────────────
+        // ── Custom Pages section ──────────────────────────────────────────
         add_settings_section(
-            'phum_login_redirect',
-            __( 'Login Redirect', 'phum' ),
-            [ $this, 'render_login_redirect_section_desc' ],
+            'phum_custom_pages',
+            __( 'Custom Pages', 'phum' ),
+            [ $this, 'render_custom_pages_section_desc' ],
             $this->settings_slug
         );
 
         add_settings_field(
             'login_redirect_page_id',
-            __( 'Custom Login Page', 'phum' ),
-            [ $this, 'render_page_select_field' ],
-            $this->settings_slug,
-            'phum_login_redirect',
-            [
-                'label_for'   => 'login_redirect_page_id',
-                'option_key'  => 'login_redirect_page_id',
-                'description' => __( 'The page visitors are sent to when they navigate directly to /wp-login.php. Select the page that hosts your custom login form.', 'phum' ),
-            ]
-        );
-
-        // ── Account Link section ──────────────────────────────────────────
-        add_settings_section(
-            'phum_account_link',
-            __( 'Account Link', 'phum' ),
-            [ $this, 'render_account_link_section_desc' ],
-            $this->settings_slug
-        );
-
-        add_settings_field(
-            'account_link_login_page_id',
             __( 'Login Page', 'phum' ),
             [ $this, 'render_page_select_field' ],
             $this->settings_slug,
-            'phum_account_link',
+            'phum_custom_pages',
             [
-                'label_for'   => 'account_link_login_page_id',
-                'option_key'  => 'account_link_login_page_id',
-                'description' => __( 'The login icon shown to logged-out visitors links to this page.', 'phum' ),
+                'label_for'   => 'login_redirect_page_id',
+                'option_key'  => 'login_redirect_page_id',
+                'description' => __( 'Visitors who open /wp-login.php are sent to this page. Logged-out visitors see a login icon that also links here.', 'phum' ),
             ]
         );
 
@@ -106,30 +91,12 @@ class PHUM_Admin {
             __( 'My Account Page', 'phum' ),
             [ $this, 'render_page_select_field' ],
             $this->settings_slug,
-            'phum_account_link',
+            'phum_custom_pages',
             [
                 'label_for'   => 'account_link_account_page_id',
                 'option_key'  => 'account_link_account_page_id',
-                'description' => __( 'The logged-in user\'s name links to this page.', 'phum' ),
+                'description' => __( 'Logged-in users see their name linked to this page.', 'phum' ),
             ]
-        );
-
-        // ── Recovery section ──────────────────────────────────────────────
-        // Display only. Not part of phum_options, so the sanitizer never sees it.
-        add_settings_section(
-            'phum_recovery',
-            __( 'Recovery', 'phum' ),
-            [ $this, 'render_recovery_section_desc' ],
-            $this->settings_slug
-        );
-
-        add_settings_field(
-            'phum_recovery_key',
-            __( 'Recovery Key', 'phum' ),
-            [ $this, 'render_recovery_key_field' ],
-            $this->settings_slug,
-            'phum_recovery',
-            [ 'label_for' => 'phum-recovery-key' ]
         );
     }
 
@@ -190,6 +157,7 @@ class PHUM_Admin {
             <h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
 
             <?php settings_errors( PHUM_OPTIONS_KEY ); ?>
+            <?php $this->render_regenerated_notice(); ?>
 
             <form method="post" action="options.php">
                 <?php
@@ -198,8 +166,30 @@ class PHUM_Admin {
                 submit_button( __( 'Save Settings', 'phum' ) );
                 ?>
             </form>
+
+            <h2><?php esc_html_e( 'Recovery', 'phum' ); ?></h2>
+            <?php
+            $this->render_recovery_section_desc();
+            $this->render_recovery_key_field();
+            ?>
         </div>
         <?php
+    }
+
+    /**
+     * Success notice shown after the recovery key has been regenerated.
+     *
+     * @return void
+     */
+    private function render_regenerated_notice(): void {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        if ( ! isset( $_GET['phum_regenerated'] ) ) {
+            return;
+        }
+
+        echo '<div class="notice notice-success is-dismissible"><p>'
+            . esc_html__( 'Recovery key regenerated. Previous recovery links and bypass sessions no longer work.', 'phum' )
+            . '</p></div>';
     }
 
     // =========================================================================
@@ -207,31 +197,15 @@ class PHUM_Admin {
     // =========================================================================
 
     /**
-     * Description for the Login Redirect section.
+     * Description for the Custom Pages section.
      *
      * @return void
      */
-    public function render_login_redirect_section_desc(): void {
+    public function render_custom_pages_section_desc(): void {
         echo '<p>'
             . esc_html__(
-                'Controls where users are sent when they attempt to access /wp-login.php directly. '
-                . 'The logout action is always allowed through so users can sign out normally.',
-                'phum'
-            )
-            . '</p>';
-    }
-
-    /**
-     * Description for the Account Link section.
-     *
-     * @return void
-     */
-    public function render_account_link_section_desc(): void {
-        echo '<p>'
-            . esc_html__(
-                'Place the [phum_account_link] shortcode where you want the account link to appear. '
-                . 'Logged-out visitors see a login icon linked to the Login Page. Logged-in users see '
-                . 'their name linked to the My Account Page.',
+                'The Login Page is used for the login redirect and the login icon. Place the '
+                . '[phum_account_link] shortcode where you want the account link to appear.',
                 'phum'
             )
             . '</p>';
@@ -245,7 +219,7 @@ class PHUM_Admin {
     public function render_recovery_section_desc(): void {
         echo '<p>'
             . esc_html__(
-                'If the Login Redirect page is wrong or broken, use this key to reach the standard '
+                'If the Login Page is wrong or broken, use this key to reach the standard '
                 . 'WordPress login. Open wp-login.php with ?phum_bypass= followed by the key. '
                 . 'Treat the key like a password: anyone with it can open the standard login form.',
                 'phum'
@@ -254,16 +228,21 @@ class PHUM_Admin {
     }
 
     /**
-     * Read-only recovery key with a copy button.
+     * Read-only recovery key, with Copy and Regenerate buttons.
      *
-     * The input has no name attribute, so the key is never posted back
-     * with the settings form.
+     * The input has no name attribute, so the key is never posted back with
+     * the settings form. Regenerate submits its own form to admin-post.php.
      *
      * @return void
      */
     public function render_recovery_key_field(): void {
         $key         = (string) get_option( PHUM_BYPASS_KEY_OPTION, '' );
         $example_url = wp_login_url() . '?' . self::BYPASS_PARAM_NAME . '=[key]';
+
+        $confirm = esc_attr( sprintf(
+            'return confirm(%s);',
+            wp_json_encode( __( 'Regenerate the recovery key? The current key and any open bypass sessions will stop working.', 'phum' ) )
+        ) );
         ?>
         <input
             type="text"
@@ -275,6 +254,15 @@ class PHUM_Admin {
         <button type="button" class="button" id="phum-copy-recovery-key">
             <?php esc_html_e( 'Copy', 'phum' ); ?>
         </button>
+        <button
+            type="submit"
+            form="phum-regenerate-form"
+            class="button"
+            style="background:#d63638;border-color:#b32d2e;color:#fff;"
+            onclick="<?php echo $confirm; ?>"
+        >
+            <?php esc_html_e( 'Regenerate', 'phum' ); ?>
+        </button>
         <span id="phum-copy-status" aria-live="polite"></span>
         <p class="description">
             <?php
@@ -285,13 +273,16 @@ class PHUM_Admin {
             ) );
             ?>
         </p>
+
+        <form id="phum-regenerate-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+            <input type="hidden" name="action" value="<?php echo esc_attr( self::REGENERATE_ACTION ); ?>" />
+            <?php wp_nonce_field( self::REGENERATE_ACTION ); ?>
+        </form>
         <?php
     }
 
     /**
-     * Reusable nav menu selector field renderer.
-     *
-     * Kept for reference; not used by the current settings.
+     * Reusable page selector field renderer.
      *
      * @param  array<string, string> $args  Arguments from add_settings_field().
      * @return void
@@ -374,6 +365,28 @@ class PHUM_Admin {
         } )();
         </script>
         <?php
+    }
+
+    // =========================================================================
+    // Actions
+    // =========================================================================
+
+    /**
+     * Handle the Regenerate button. Replaces the recovery key and redirects
+     * back to the settings page.
+     *
+     * Hooked to admin_post_phum_regenerate_key.
+     *
+     * @return void
+     */
+    public function handle_regenerate_key(): void {
+        $this->require_capability();
+        check_admin_referer( self::REGENERATE_ACTION );
+
+        update_option( PHUM_BYPASS_KEY_OPTION, wp_generate_password( 32, false ) );
+
+        wp_safe_redirect( add_query_arg( 'phum_regenerated', '1', $this->settings_url() ) );
+        exit;
     }
 
     // =========================================================================

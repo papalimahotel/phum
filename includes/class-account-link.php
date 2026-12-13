@@ -23,7 +23,7 @@ class PHUM_Account_Link {
     public function __construct() {
         $options = (array) get_option( PHUM_OPTIONS_KEY, [] );
 
-        $this->login_page_id   = (int) ( $options['account_link_login_page_id'] ?? 0 );
+        $this->login_page_id   = (int) ( $options['login_redirect_page_id'] ?? 0 );
         $this->account_page_id = (int) ( $options['account_link_account_page_id'] ?? 0 );
     }
 
@@ -59,14 +59,18 @@ class PHUM_Account_Link {
     }
 
     /**
-     * Inline SVG user icon. Inline avoids loading the Dashicons stylesheet
-     * for logged-out visitors.
+     * Inline SVG "log in" icon: a solid arrow entering a bracket.
+     *
+     * Path from Material Design Icons ("login"), Apache License 2.0,
+     * https://github.com/google/material-design-icons. Filled shapes with
+     * currentColor, so it renders through theme SVG resets and takes the
+     * link's text colour.
      *
      * @return string
      */
     private function login_icon(): string {
-        return '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
-            . '<path fill="currentColor" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-3.3 0-8 1.7-8 5v1h16v-1c0-3.3-4.7-5-8-5z"/>'
+        return '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">'
+            . '<path d="M11 7 9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5-5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8v14z"/>'
             . '</svg>';
     }
 

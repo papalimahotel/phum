@@ -7,7 +7,7 @@ It does three things:
 
 - **Login redirect:** sends visitors who open `wp-login.php` to a custom login page you design.
 - **Account link:** a `[phum_account_link]` shortcode that shows a login icon to logged-out visitors and the user's name to logged-in visitors.
-- **Settings:** a settings page under **Settings → PHUM** for choosing the pages these features use.
+- **Settings:** a settings page under **Settings → PHUM** for choosing the pages these features use, and for the recovery key.
 
 Only WordPress's native login is supported. The plugin does not integrate with SSO or SAML providers.
 
@@ -29,21 +29,15 @@ Deactivating the plugin keeps your settings. Deleting the plugin from the Plugin
 
 All settings are on **Settings → PHUM**.
 
-### Login Redirect
+### Custom Pages
 
-**Custom Login Page:** the page visitors are sent to when they open `/wp-login.php` directly. Select the page that contains your custom login form.
-
-Logout is always allowed through to `wp-login.php`, so users can sign out. Other `wp-login.php` actions, such as password reset, are redirected like any other request unless you allow them. See [Allowing other login actions](#allowing-other-login-actions).
-
-If no page is selected, or the selected page no longer exists, visitors are sent to `/login` on your site.
-
-### Account Link
-
-**Login Page:** the page the login icon links to when a visitor is logged out.
+**Login Page:** the page used in two places. Visitors who open `/wp-login.php` directly are sent to it, and logged-out visitors see a login icon that links to it. Select the page that contains your custom login form.
 
 **My Account Page:** the page the user's name links to when they are logged in.
 
-Both settings fall back to `/login` and `/my-account` if they are not set or the page cannot be found. The two settings are independent, so they can point to the same page or to different ones.
+Logout is always allowed through to `wp-login.php`, so users can sign out. Other `wp-login.php` actions, such as password reset, are redirected like any other request unless you allow them. See [Allowing other login actions](#allowing-other-login-actions).
+
+If no Login Page is selected, or the selected page no longer exists, the redirect and the icon use `/login` on your site. The My Account Page falls back to `/my-account` in the same way.
 
 ## Usage
 
@@ -57,7 +51,7 @@ What visitors see:
 
 | Visitor state | Output |
 |---|---|
-| Logged out | A user icon linking to the Login Page. The link has the accessible label "Log in". |
+| Logged out | A login icon (an arrow entering a bracket) linking to the Login Page. The link has the accessible label "Log in". |
 | Logged in | The user's first and last name, linking to the My Account Page. If the name is incomplete, the first name, last name, or display name is used, in that order. |
 
 Common places to add the shortcode:
@@ -71,7 +65,7 @@ The plugin outputs no CSS. Style the link with your theme. The classes are:
 - `.phum-account-link--login` when logged out
 - `.phum-account-link--user` when logged in
 
-The icon is inline SVG, so logged-out visitors don't load any extra stylesheet.
+The icon is inline SVG, so logged-out visitors don't load any extra stylesheet. It uses the link's text colour.
 
 ## Allowing other login actions
 
@@ -87,17 +81,19 @@ Test password reset after making this change. Reset links point to `wp-login.php
 
 ## Recovery
 
-If the Login Redirect page is wrong or the custom login page is broken, you can still reach the standard WordPress login form.
+If the Login Page is wrong or the custom login page is broken, you can still reach the standard WordPress login form.
 
-**Option 1: recovery key.** The key is shown in the Recovery section of **Settings → PHUM**. Use the Copy button, then open this URL in a browser while logged out:
+**Option 1: recovery key.** The key is shown in the Recovery section of **Settings → PHUM**, in a read-only field. Use the Copy button to copy it, then open this URL in a browser while logged out:
 
 ```
 https://yoursite.example/wp-login.php?phum_bypass=KEY
 ```
 
-Replace `KEY` with the value from the options page. The plugin sets a cookie that lets the standard login form work for 30 minutes, then redirects you to the normal `wp-login.php` page. Fix the Login Redirect page in **Settings → PHUM** and log in.
+Replace `KEY` with the value from the settings page. The plugin sets a cookie that lets the standard login form work in that browser. The browser discards the cookie after 30 minutes, and you are then redirected to the normal `wp-login.php` page. The server does not enforce the 30 minutes, so if a cookie value is exposed, regenerate the key. Fix the Login Page in **Settings → PHUM** and log in.
 
-Treat the key like a password. Anyone who has it can open the standard login form. If it leaks, delete the `phum_bypass_key` option, then deactivate and reactivate the plugin to generate a new key.
+**Regenerate the key.** The red Regenerate button creates a new key and saves it. The old key stops working, and so does any open bypass session. Use this if the key has been shared or exposed. Update any saved bookmarks or notes with the new key.
+
+Treat the key like a password. Anyone who has it can open the standard login form.
 
 **Option 2: turn the redirect off.** If the key can't be reached, add this line to `wp-config.php` using your host's file manager or SFTP:
 
@@ -120,11 +116,11 @@ phum/
 ├── phum.php                     Plugin header, constants, bootstrap
 ├── uninstall.php                Runs on plugin deletion
 ├── includes/
-│   ├── class-activator.php      Activation and default options
+│   ├── class-activator.php      Activation, upgrade check, default options
 │   ├── class-deactivator.php    Deactivation
 │   ├── class-phum.php           Loads classes and registers hooks
-│   ├── class-admin.php          Settings page and sanitization
-│   ├── class-login-redirect.php Redirects wp-login.php, recovery key
+│   ├── class-admin.php          Settings page, sanitization, recovery key
+│   ├── class-login-redirect.php Redirects wp-login.php, recovery bypass
 │   └── class-account-link.php   [phum_account_link] shortcode
 └── languages/
 ```
@@ -135,13 +131,12 @@ Settings are stored in one array under the `phum_options` key.
 
 | Key | Default | Purpose |
 |---|---|---|
-| `login_redirect_page_id` | `0` | Page that `wp-login.php` requests are redirected to |
-| `account_link_login_page_id` | `0` | Page the logged-out icon links to |
-| `account_link_account_page_id` | `0` | Page the logged-in name links to |
+| `login_redirect_page_id` | `0` | Login Page: redirect target and logged-out icon link |
+| `account_link_account_page_id` | `0` | My Account Page: logged-in name link |
 
 The defaults in `PHUM_Activator::default_options()` define the schema. Any option not listed there is discarded when settings are saved.
 
-The recovery key is stored separately, in `phum_bypass_key`, so saving the settings form cannot change it.
+The recovery key is stored separately, in `phum_bypass_key`, so saving the settings form cannot change it. It is changed only by the Regenerate button, or by deleting the option and reactivating the plugin.
 
 ### Constants
 
@@ -158,6 +153,8 @@ The recovery key is stored separately, in `phum_bypass_key`, so saving the setti
 ## License
 
 GPL v2 or later. See [LICENSE](LICENSE).
+
+The logged-out icon is the "login" glyph from Material Design Icons, licensed under the Apache License 2.0.
 
 ## Author
 

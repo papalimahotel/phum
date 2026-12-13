@@ -91,6 +91,9 @@ class PHUM_User_Management {
         // ── Settings API ──────────────────────────────────────────────────
         add_action( 'admin_init', [ $this->admin, 'register_settings' ] );
 
+        // ── Recovery key regeneration ─────────────────────────────────────
+        add_action( 'admin_post_phum_regenerate_key', [ $this->admin, 'handle_regenerate_key' ] );
+
         // ── Plugin list "Settings" quick-link ─────────────────────────────
         add_filter(
             'plugin_action_links_' . PHUM_BASE,
