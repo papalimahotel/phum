@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.0] - 2026-12-12
+
+### Added
+
+- Recovery key. A secret key in `phum_bypass_key`, generated on activation, lets an administrator open the native WordPress login at `wp-login.php?phum_bypass=KEY`. The bypass lasts 30 minutes and is stored in a cookie.
+- `PHUM_DISABLE_LOGIN_REDIRECT` constant for `wp-config.php`, which turns the login redirect off as a last resort.
+
+### Changed
+
+- Uninstall now also removes the `phum_bypass_key` option.
+- Recovery key shown read-only on **Settings → PHUM**, with a Copy button.
+
 ## [0.10.1] - 2026-12-11
 
 ### Changed
@@ -51,6 +63,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Navigation menu feature that replaced the Login item with the logged-in user's name, linked to the My Account page.
 - Settings page for the login redirect and user menu.
 
+[0.11.0]: https://github.com/papalimahotel/phum/compare/v0.10.1...v0.11.0
 [0.10.1]: https://github.com/papalimahotel/phum/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/papalimahotel/phum/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/papalimahotel/phum/releases/tag/v0.9.0

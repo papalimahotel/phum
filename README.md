@@ -85,9 +85,31 @@ add_filter( 'phum_allowed_login_actions', function ( array $actions ): array {
 
 Test password reset after making this change. Reset links point to `wp-login.php?action=rp`, so the redirect would break them if the action is not allowed.
 
+## Recovery
+
+If the Login Redirect page is wrong or the custom login page is broken, you can still reach the standard WordPress login form.
+
+**Option 1: recovery key.** The key is shown in the Recovery section of **Settings → PHUM**. Use the Copy button, then open this URL in a browser while logged out:
+
+```
+https://yoursite.example/wp-login.php?phum_bypass=KEY
+```
+
+Replace `KEY` with the value from the options page. The plugin sets a cookie that lets the standard login form work for 30 minutes, then redirects you to the normal `wp-login.php` page. Fix the Login Redirect page in **Settings → PHUM** and log in.
+
+Treat the key like a password. Anyone who has it can open the standard login form. If it leaks, delete the `phum_bypass_key` option, then deactivate and reactivate the plugin to generate a new key.
+
+**Option 2: turn the redirect off.** If the key can't be reached, add this line to `wp-config.php` using your host's file manager or SFTP:
+
+```php
+define( 'PHUM_DISABLE_LOGIN_REDIRECT', true );
+```
+
+This disables the redirect for every visitor until you remove the line. Remove it once the login page is fixed.
+
 ## Uninstalling
 
-Deleting the plugin from **Plugins** removes the `phum_options` and `phum_version` options and the `phum_cache` transient. It does not change any user accounts, pages, or menus.
+Deleting the plugin from **Plugins** removes the `phum_options`, `phum_version`, and `phum_bypass_key` options and the `phum_cache` transient. It does not change any user accounts, pages, or menus.
 
 ## Development
 
@@ -102,14 +124,14 @@ phum/
 │   ├── class-deactivator.php    Deactivation
 │   ├── class-phum.php           Loads classes and registers hooks
 │   ├── class-admin.php          Settings page and sanitization
-│   ├── class-login-redirect.php Redirects wp-login.php
+│   ├── class-login-redirect.php Redirects wp-login.php, recovery key
 │   └── class-account-link.php   [phum_account_link] shortcode
 └── languages/
 ```
 
 ### Options
 
-All options are stored in one array under the `phum_options` key.
+Settings are stored in one array under the `phum_options` key.
 
 | Key | Default | Purpose |
 |---|---|---|
@@ -118,6 +140,14 @@ All options are stored in one array under the `phum_options` key.
 | `account_link_account_page_id` | `0` | Page the logged-in name links to |
 
 The defaults in `PHUM_Activator::default_options()` define the schema. Any option not listed there is discarded when settings are saved.
+
+The recovery key is stored separately, in `phum_bypass_key`, so saving the settings form cannot change it.
+
+### Constants
+
+| Constant | Where | Purpose |
+|---|---|---|
+| `PHUM_DISABLE_LOGIN_REDIRECT` | `wp-config.php` | Set to `true` to turn off the login redirect |
 
 ### Hooks
 

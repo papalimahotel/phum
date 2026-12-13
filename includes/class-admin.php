@@ -15,6 +15,9 @@ class PHUM_Admin {
     /** @var string Settings page slug. */
     private string $settings_slug = 'phum-settings';
 
+    /** @var string Query parameter used for the recovery bypass. */
+    private const BYPASS_PARAM_NAME = 'phum_bypass';
+
     // =========================================================================
     // Admin Menus
     // =========================================================================
@@ -25,13 +28,15 @@ class PHUM_Admin {
      * @return void
      */
     public function add_admin_menu(): void {
-        add_options_page(
+        $hook = add_options_page(
             __( 'PHUM', 'phum' ),
             __( 'PHUM', 'phum' ),
             'manage_options',
             $this->settings_slug,
             [ $this, 'render_settings_page' ]
         );
+
+        add_action( "admin_footer-{$hook}", [ $this, 'print_copy_script' ] );
     }
 
     // =========================================================================
@@ -107,6 +112,24 @@ class PHUM_Admin {
                 'option_key'  => 'account_link_account_page_id',
                 'description' => __( 'The logged-in user\'s name links to this page.', 'phum' ),
             ]
+        );
+
+        // ── Recovery section ──────────────────────────────────────────────
+        // Display only. Not part of phum_options, so the sanitizer never sees it.
+        add_settings_section(
+            'phum_recovery',
+            __( 'Recovery', 'phum' ),
+            [ $this, 'render_recovery_section_desc' ],
+            $this->settings_slug
+        );
+
+        add_settings_field(
+            'phum_recovery_key',
+            __( 'Recovery Key', 'phum' ),
+            [ $this, 'render_recovery_key_field' ],
+            $this->settings_slug,
+            'phum_recovery',
+            [ 'label_for' => 'phum-recovery-key' ]
         );
     }
 
@@ -215,7 +238,60 @@ class PHUM_Admin {
     }
 
     /**
-     * Reusable page selector field renderer.
+     * Description for the Recovery section.
+     *
+     * @return void
+     */
+    public function render_recovery_section_desc(): void {
+        echo '<p>'
+            . esc_html__(
+                'If the Login Redirect page is wrong or broken, use this key to reach the standard '
+                . 'WordPress login. Open wp-login.php with ?phum_bypass= followed by the key. '
+                . 'Treat the key like a password: anyone with it can open the standard login form.',
+                'phum'
+            )
+            . '</p>';
+    }
+
+    /**
+     * Read-only recovery key with a copy button.
+     *
+     * The input has no name attribute, so the key is never posted back
+     * with the settings form.
+     *
+     * @return void
+     */
+    public function render_recovery_key_field(): void {
+        $key         = (string) get_option( PHUM_BYPASS_KEY_OPTION, '' );
+        $example_url = wp_login_url() . '?' . self::BYPASS_PARAM_NAME . '=[key]';
+        ?>
+        <input
+            type="text"
+            id="phum-recovery-key"
+            class="regular-text code"
+            value="<?php echo esc_attr( $key ); ?>"
+            readonly
+        />
+        <button type="button" class="button" id="phum-copy-recovery-key">
+            <?php esc_html_e( 'Copy', 'phum' ); ?>
+        </button>
+        <span id="phum-copy-status" aria-live="polite"></span>
+        <p class="description">
+            <?php
+            echo esc_html( sprintf(
+                /* translators: %s: example recovery URL. */
+                __( 'Example: %s', 'phum' ),
+                $example_url
+            ) );
+            ?>
+        </p>
+        <?php
+    }
+
+    /**
+     * Reusable nav menu selector field renderer.
+     *
+     * Kept for reference; not used by the current settings.
      *
      * @param  array<string, string> $args  Arguments from add_settings_field().
      * @return void
@@ -244,6 +320,59 @@ class PHUM_Admin {
         <?php if ( ! empty( $args['description'] ) ) : ?>
             <p class="description"><?php echo esc_html( $args['description'] ); ?></p>
         <?php endif; ?>
+        <?php
+    }
+
+    /**
+     * Print the clipboard script on this plugin's settings page only.
+     *
+     * Hooked to admin_footer-{hook}. Uses the Clipboard API where available
+     * and falls back to selecting the field and using execCommand('copy').
+     *
+     * @return void
+     */
+    public function print_copy_script(): void {
+        ?>
+        <script>
+        ( function () {
+            var btn    = document.getElementById( 'phum-copy-recovery-key' );
+            var input  = document.getElementById( 'phum-recovery-key' );
+            var status = document.getElementById( 'phum-copy-status' );
+
+            if ( ! btn || ! input ) {
+                return;
+            }
+
+            function done() {
+                status.textContent = '<?php echo esc_js( __( 'Copied', 'phum' ) ); ?>';
+            }
+
+            function failed() {
+                status.textContent = '<?php echo esc_js( __( 'Copy failed', 'phum' ) ); ?>';
+            }
+
+            function fallback() {
+                input.select();
+                try {
+                    if ( document.execCommand( 'copy' ) ) {
+                        done();
+                    } else {
+                        failed();
+                    }
+                } catch ( e ) {
+                    failed();
+                }
+            }
+
+            btn.addEventListener( 'click', function () {
+                if ( navigator.clipboard && window.isSecureContext ) {
+                    navigator.clipboard.writeText( input.value ).then( done, fallback );
+                } else {
+                    fallback();
+                }
+            } );
+        } )();
+        </script>
         <?php
     }
 

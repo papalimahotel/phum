@@ -2,12 +2,13 @@
 /**
  * Login Redirect Feature.
  *
- * Intercepts any direct request to wp-login.php and redirects the visitor
- * to the site's custom login page, which supports both SSO and local login.
+ * Intercepts requests to wp-login.php and redirects visitors to the site's
+ * custom login page.
  *
- * Actions listed in $allowed_actions (or extended via the
- * phum_allowed_login_actions filter) are permitted to reach wp-login.php
- * unimpeded so that logout and password-reset flows continue to work.
+ * Recovery: a secret key in the URL (?phum_bypass=KEY) sets a short-lived
+ * cookie that lets the native WordPress login work. Set
+ * define( 'PHUM_DISABLE_LOGIN_REDIRECT', true ); in wp-config.php to turn the
+ * redirect off entirely.
  *
  * @package    PHUM_User_Management
  * @subpackage PHUM_User_Management/includes
@@ -18,6 +19,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 class PHUM_Login_Redirect {
+
+    /** Query parameter that carries the recovery key. */
+    private const BYPASS_PARAM = 'phum_bypass';
+
+    /** Cookie set after a valid key is presented. */
+    private const COOKIE_NAME = 'phum_native_login';
+
+    /** How long the native login stays open after the key is accepted. */
+    private const COOKIE_TTL = 1800; // 30 minutes.
 
     /**
      * WordPress page ID of the custom login page.
@@ -82,6 +92,20 @@ class PHUM_Login_Redirect {
             return;
         }
 
+        // Emergency switch: define in wp-config.php to disable the redirect.
+        if ( defined( 'PHUM_DISABLE_LOGIN_REDIRECT' ) && PHUM_DISABLE_LOGIN_REDIRECT ) {
+            return;
+        }
+
+        // A valid recovery key starts a native login session, then reloads
+        // wp-login.php without the key in the URL.
+        $this->handle_bypass_request();
+
+        // Native login session already open (covers the form POST too).
+        if ( $this->has_valid_bypass_cookie() ) {
+            return;
+        }
+
         // Allow specific actions (e.g. logout) to reach wp-login.php normally.
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         $action = sanitize_key( wp_unslash( $_GET['action'] ?? '' ) );
@@ -92,6 +116,88 @@ class PHUM_Login_Redirect {
 
         wp_safe_redirect( $this->build_redirect_url(), 302 );
         exit;
+    }
+
+    // ── Recovery bypass ──────────────────────────────────────────────────────
+
+    /**
+     * If a valid recovery key is in the URL, set the bypass cookie and
+     * redirect to the clean wp-login.php URL.
+     *
+     * Does nothing if the key is missing or wrong, so the normal redirect
+     * still applies.
+     *
+     * @return void
+     */
+    private function handle_bypass_request(): void {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        if ( ! isset( $_GET[ self::BYPASS_PARAM ] ) ) {
+            return;
+        }
+
+        $key = $this->bypass_key();
+
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $given = sanitize_text_field( wp_unslash( (string) $_GET[ self::BYPASS_PARAM ] ) );
+
+        if ( '' === $key || ! hash_equals( $key, $given ) ) {
+            return;
+        }
+
+        setcookie(
+            self::COOKIE_NAME,
+            $this->cookie_value( $key ),
+            [
+                'expires'  => time() + self::COOKIE_TTL,
+                'path'     => COOKIEPATH,
+                'domain'   => COOKIE_DOMAIN,
+                'secure'   => is_ssl(),
+                'httponly' => true,
+                'samesite' => 'Lax',
+            ]
+        );
+
+        wp_safe_redirect( wp_login_url(), 302 );
+        exit;
+    }
+
+    /**
+     * Whether the request carries a valid bypass cookie.
+     *
+     * @return bool
+     */
+    private function has_valid_bypass_cookie(): bool {
+        $key = $this->bypass_key();
+
+        if ( '' === $key || ! isset( $_COOKIE[ self::COOKIE_NAME ] ) ) {
+            return false;
+        }
+
+        return hash_equals(
+            $this->cookie_value( $key ),
+            sanitize_text_field( wp_unslash( (string) $_COOKIE[ self::COOKIE_NAME ] ) )
+        );
+    }
+
+    /**
+     * The recovery key, generated on activation and stored separately from
+     * the settings array so that saving the settings form cannot change it.
+     *
+     * @return string Empty string if the key is missing.
+     */
+    private function bypass_key(): string {
+        return (string) get_option( PHUM_BYPASS_KEY_OPTION, '' );
+    }
+
+    /**
+     * Cookie value derived from the key, so the key itself is never stored
+     * in the browser.
+     *
+     * @param  string $key The recovery key.
+     * @return string
+     */
+    private function cookie_value( string $key ): string {
+        return hash_hmac( 'sha256', 'phum-native-login', $key );
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────

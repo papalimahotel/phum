@@ -15,6 +15,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 
 delete_option( 'phum_options' );
 delete_option( 'phum_version' );
+delete_option( 'phum_bypass_key' );
 
 // ── Remove transients ─────────────────────────────────────────────────────────
 

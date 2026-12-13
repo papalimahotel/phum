@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       PHUM
  * Description:       WordPress plugin for managing user login.
- * Version:           0.10.1
+ * Version:           0.11.0
  * Update URI:        https://paul.hiles.ca/phum
  * Requires at least: 6.3
  * Requires PHP:      8.1
@@ -23,12 +23,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // ── Plugin-wide constants ─────────────────────────────────────────────────────
 
-define( 'PHUM_VERSION',     '0.10.1' );
-define( 'PHUM_FILE',        __FILE__ );
-define( 'PHUM_DIR',         plugin_dir_path( __FILE__ ) );
-define( 'PHUM_URL',         plugin_dir_url( __FILE__ ) );
-define( 'PHUM_BASE',        plugin_basename( __FILE__ ) );
-define( 'PHUM_OPTIONS_KEY', 'phum_options' );
+define( 'PHUM_VERSION',           '0.11.0' );
+define( 'PHUM_FILE',              __FILE__ );
+define( 'PHUM_DIR',               plugin_dir_path( __FILE__ ) );
+define( 'PHUM_URL',               plugin_dir_url( __FILE__ ) );
+define( 'PHUM_BASE',              plugin_basename( __FILE__ ) );
+define( 'PHUM_OPTIONS_KEY',       'phum_options' );      
+define( 'PHUM_BYPASS_KEY_OPTION', 'phum_bypass_key' );
 
 // ── Core dependencies ─────────────────────────────────────────────────────────
 

@@ -135,6 +135,7 @@ class PHUM_User_Management {
      * @return void
      */
     public function run(): void {
+        add_action( 'plugins_loaded', [ 'PHUM_Activator', 'maybe_upgrade' ] );
         add_action( 'plugins_loaded', [ $this, 'load_textdomain' ] );
         $this->define_global_hooks();
         $this->define_admin_hooks();
