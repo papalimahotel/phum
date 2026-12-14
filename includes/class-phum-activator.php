@@ -11,6 +11,9 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
+/**
+ * Activation, upgrade checks, and default options.
+ */
 class PHUM_Activator {
 
     /**
@@ -29,10 +32,10 @@ class PHUM_Activator {
     }
 
     /**
-     * Create any missing options and record the current version.
+     * Create any missing options.
      *
-     * add_option() never overwrites an existing value, so this is safe to
-     * run on every upgrade.
+     * Uses add_option(), which never overwrites an existing value, so this is
+     * safe to run on every upgrade.
      *
      * @return void
      */
@@ -74,17 +77,17 @@ class PHUM_Activator {
      * @return array<string, mixed>
      */
     public static function default_options(): array {
-        return [
+        return array(
 
             // ── Custom Pages ──────────────────────────────────────────────
             // WordPress page ID of the login page. Used by the login redirect
             // and by the logged-out login icon. 0 = not configured.
-            'login_redirect_page_id' => 0,
+            'login_redirect_page_id'    => 0,
 
             // WordPress page ID the logged-in user's name links to.
             // 0 = not configured.
-            'account_link_account_page_id' => 0,
+            'user_menu_account_page_id' => 0,
 
-        ];
+        );
     }
 }

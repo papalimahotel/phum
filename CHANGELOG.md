@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-12-13
+
+### Changed
+- Shortcode renamed from `[phum_account_link]` to `[phum_user_menu]`. The old name still works as an alias. CSS classes renamed from `.phum-account-link` to `.phum-user-menu`.
+
+
 ## [0.12.0] - 2026-12-12
 
 ### Added
@@ -20,7 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `account_link_login_page_id` option. Its value is no longer read, so the Login Page setting must be selected again if the icon and redirect pages differed.
 
-## [0.11.0] - 2025-12-12
+## [0.11.0] - 2026-12-12
 
 ### Added
 

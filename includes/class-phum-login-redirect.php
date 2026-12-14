@@ -18,6 +18,9 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
+/**
+ * Redirects wp-login.php to the Login Page and provides the recovery bypass.
+ */
 class PHUM_Login_Redirect {
 
     /** Query parameter that carries the recovery key. */
@@ -38,7 +41,7 @@ class PHUM_Login_Redirect {
     private int $redirect_page_id;
 
     /**
-     * wp-login.php ?action= values that bypass the redirect.
+     * Actions on wp-login.php that bypass the redirect.
      *
      * Filterable via phum_allowed_login_actions.
      *
@@ -48,8 +51,11 @@ class PHUM_Login_Redirect {
 
     // ── Boot ─────────────────────────────────────────────────────────────────
 
+    /**
+     * Read the Login Page setting and build the list of allowed login actions.
+     */
     public function __construct() {
-        $options = (array) get_option( PHUM_OPTIONS_KEY, [] );
+        $options = (array) get_option( PHUM_OPTIONS_KEY, array() );
 
         $this->redirect_page_id = ! empty( $options['login_redirect_page_id'] )
             ? (int) $options['login_redirect_page_id']
@@ -71,7 +77,7 @@ class PHUM_Login_Redirect {
          */
         $this->allowed_actions = (array) apply_filters(
             'phum_allowed_login_actions',
-            [ 'logout' ]
+            array( 'logout' )
         );
     }
 
@@ -147,14 +153,14 @@ class PHUM_Login_Redirect {
         setcookie(
             self::COOKIE_NAME,
             $this->cookie_value( $key ),
-            [
+            array(
                 'expires'  => time() + self::COOKIE_TTL,
                 'path'     => COOKIEPATH,
                 'domain'   => COOKIE_DOMAIN,
                 'secure'   => is_ssl(),
                 'httponly' => true,
                 'samesite' => 'Lax',
-            ]
+            )
         );
 
         wp_safe_redirect( wp_login_url(), 302 );

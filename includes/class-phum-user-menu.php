@@ -2,7 +2,7 @@
 /**
  * Account link shortcode: login icon when logged out, name when logged in.
  *
- * Usage: [phum_account_link]
+ * Usage: [phum_user_menu]
  *
  * @package    PHUM_User_Management
  * @subpackage PHUM_User_Management/includes
@@ -12,19 +12,33 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-class PHUM_Account_Link {
+/**
+ * Account link shortcode: login icon when logged out, name when logged in.
+ */
+class PHUM_User_Menu {
 
-    /** @var int WordPress page ID the login icon links to. 0 = not configured. */
+    /**
+     * WordPress page ID the login icon links to. 0 = not configured.
+     *
+     * @var int
+     */
     private int $login_page_id;
 
-    /** @var int WordPress page ID the user's name links to. 0 = not configured. */
+    /**
+     * WordPress page ID the user's name links to. 0 = not configured.
+     *
+     * @var int
+     */
     private int $account_page_id;
 
+    /**
+     * Read the Custom Pages settings.
+     */
     public function __construct() {
-        $options = (array) get_option( PHUM_OPTIONS_KEY, [] );
+        $options = (array) get_option( PHUM_OPTIONS_KEY, array() );
 
         $this->login_page_id   = (int) ( $options['login_redirect_page_id'] ?? 0 );
-        $this->account_page_id = (int) ( $options['account_link_account_page_id'] ?? 0 );
+        $this->account_page_id = (int) ( $options['user_menu_account_page_id'] ?? 0 );
     }
 
     /**
@@ -33,7 +47,7 @@ class PHUM_Account_Link {
      * @return void
      */
     public function register(): void {
-        add_shortcode( 'phum_account_link', [ $this, 'render' ] );
+        add_shortcode( 'phum_user_menu', array( $this, 'render' ) );
     }
 
     /**
@@ -44,14 +58,14 @@ class PHUM_Account_Link {
     public function render(): string {
         if ( is_user_logged_in() ) {
             return sprintf(
-                '<a class="phum-account-link phum-account-link--user" href="%s">%s</a>',
+                '<a class="phum-user-menu phum-user-menu--user" href="%s">%s</a>',
                 esc_url( $this->account_url() ),
                 esc_html( $this->full_name() )
             );
         }
 
         return sprintf(
-            '<a class="phum-account-link phum-account-link--login" href="%s" aria-label="%s">%s</a>',
+            '<a class="phum-user-menu phum-user-menu--login" href="%s" aria-label="%s">%s</a>',
             esc_url( $this->login_url() ),
             esc_attr__( 'Log in', 'phum' ),
             $this->login_icon()
@@ -118,10 +132,18 @@ class PHUM_Account_Link {
         $first = trim( $user->first_name );
         $last  = trim( $user->last_name );
 
-        if ( $first && $last ) {
+        if ( '' !== $first && '' !== $last ) {
             return $first . ' ' . $last;
         }
 
-        return $first ?: ( $last ?: $user->display_name );
+        if ( '' !== $first ) {
+            return $first;
+        }
+
+        if ( '' !== $last ) {
+            return $last;
+        }
+
+        return '' !== $user->display_name ? $user->display_name : $user->user_login;
     }
 }

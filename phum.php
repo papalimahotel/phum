@@ -23,24 +23,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // ── Plugin-wide constants ─────────────────────────────────────────────────────
 
-define( 'PHUM_VERSION',           '0.12.0' );
-define( 'PHUM_FILE',              __FILE__ );
-define( 'PHUM_DIR',               plugin_dir_path( __FILE__ ) );
-define( 'PHUM_URL',               plugin_dir_url( __FILE__ ) );
-define( 'PHUM_BASE',              plugin_basename( __FILE__ ) );
-define( 'PHUM_OPTIONS_KEY',       'phum_options' );      
+define( 'PHUM_VERSION', '0.12.0' );
+define( 'PHUM_FILE', __FILE__ );
+define( 'PHUM_DIR', plugin_dir_path( __FILE__ ) );
+define( 'PHUM_URL', plugin_dir_url( __FILE__ ) );
+define( 'PHUM_BASE', plugin_basename( __FILE__ ) );
+define( 'PHUM_OPTIONS_KEY', 'phum_options' );
 define( 'PHUM_BYPASS_KEY_OPTION', 'phum_bypass_key' );
 
 // ── Core dependencies ─────────────────────────────────────────────────────────
 
-require_once PHUM_DIR . 'includes/class-activator.php';
-require_once PHUM_DIR . 'includes/class-deactivator.php';
-require_once PHUM_DIR . 'includes/class-phum.php';
+require_once PHUM_DIR . 'includes/class-phum-activator.php';
+require_once PHUM_DIR . 'includes/class-phum-deactivator.php';
+require_once PHUM_DIR . 'includes/class-phum-user-management.php';
 
 // ── Activation / deactivation hooks ──────────────────────────────────────────
 
-register_activation_hook(   __FILE__, [ 'PHUM_Activator',   'activate'   ] );
-register_deactivation_hook( __FILE__, [ 'PHUM_Deactivator', 'deactivate' ] );
+register_activation_hook( __FILE__, array( 'PHUM_Activator', 'activate' ) );
+register_deactivation_hook( __FILE__, array( 'PHUM_Deactivator', 'deactivate' ) );
 
 // ── Bootstrap ─────────────────────────────────────────────────────────────────
 

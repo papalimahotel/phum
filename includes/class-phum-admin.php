@@ -10,15 +10,22 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
+/**
+ * All admin-facing functionality: the settings page, sanitization, and the recovery key.
+ */
 class PHUM_Admin {
 
-    /** @var string Settings page slug. */
+    /**
+     * Settings page slug.
+     *
+     * @var string
+     */
     private string $settings_slug = 'phum-settings';
 
-    /** @var string Query parameter used for the recovery bypass. */
+    /** Query parameter used for the recovery bypass. */
     private const BYPASS_PARAM_NAME = 'phum_bypass';
 
-    /** @var string Action name for the admin-post handler that regenerates the key. */
+    /** Action name for the admin-post handler that regenerates the key. */
     private const REGENERATE_ACTION = 'phum_regenerate_key';
 
     // =========================================================================
@@ -36,10 +43,10 @@ class PHUM_Admin {
             __( 'PHUM', 'phum' ),
             'manage_options',
             $this->settings_slug,
-            [ $this, 'render_settings_page' ]
+            array( $this, 'render_settings_page' )
         );
 
-        add_action( "admin_footer-{$hook}", [ $this, 'print_copy_script' ] );
+        add_action( "admin_footer-{$hook}", array( $this, 'print_copy_script' ) );
     }
 
     // =========================================================================
@@ -59,44 +66,44 @@ class PHUM_Admin {
         register_setting(
             'phum_options_group',
             PHUM_OPTIONS_KEY,
-            [
-                'sanitize_callback' => [ $this, 'sanitize_options' ],
+            array(
+                'sanitize_callback' => array( $this, 'sanitize_options' ),
                 'default'           => PHUM_Activator::default_options(),
-            ]
+            )
         );
 
         // ── Custom Pages section ──────────────────────────────────────────
         add_settings_section(
             'phum_custom_pages',
             __( 'Custom Pages', 'phum' ),
-            [ $this, 'render_custom_pages_section_desc' ],
+            array( $this, 'render_custom_pages_section_desc' ),
             $this->settings_slug
         );
 
         add_settings_field(
             'login_redirect_page_id',
             __( 'Login Page', 'phum' ),
-            [ $this, 'render_page_select_field' ],
+            array( $this, 'render_page_select_field' ),
             $this->settings_slug,
             'phum_custom_pages',
-            [
+            array(
                 'label_for'   => 'login_redirect_page_id',
                 'option_key'  => 'login_redirect_page_id',
                 'description' => __( 'Visitors who open /wp-login.php are sent to this page. Logged-out visitors see a login icon that also links here.', 'phum' ),
-            ]
+            )
         );
 
         add_settings_field(
-            'account_link_account_page_id',
+            'user_menu_account_page_id',
             __( 'My Account Page', 'phum' ),
-            [ $this, 'render_page_select_field' ],
+            array( $this, 'render_page_select_field' ),
             $this->settings_slug,
             'phum_custom_pages',
-            [
-                'label_for'   => 'account_link_account_page_id',
-                'option_key'  => 'account_link_account_page_id',
+            array(
+                'label_for'   => 'user_menu_account_page_id',
+                'option_key'  => 'user_menu_account_page_id',
                 'description' => __( 'Logged-in users see their name linked to this page.', 'phum' ),
-            ]
+            )
         );
     }
 
@@ -116,8 +123,8 @@ class PHUM_Admin {
      */
     public function sanitize_options( mixed $raw_input ): array {
 
-        $input     = is_array( $raw_input ) ? $raw_input : [];
-        $sanitized = [];
+        $input     = is_array( $raw_input ) ? $raw_input : array();
+        $sanitized = array();
         $defaults  = PHUM_Activator::default_options();
 
         foreach ( $defaults as $key => $default ) {
@@ -203,11 +210,7 @@ class PHUM_Admin {
      */
     public function render_custom_pages_section_desc(): void {
         echo '<p>'
-            . esc_html__(
-                'The Login Page is used for the login redirect and the login icon. Place the '
-                . '[phum_account_link] shortcode where you want the account link to appear.',
-                'phum'
-            )
+            . esc_html__( 'The Login Page is used for the login redirect and the login icon. Place the [phum_user_menu] shortcode where you want the user menu to appear.', 'phum' )
             . '</p>';
     }
 
@@ -218,12 +221,7 @@ class PHUM_Admin {
      */
     public function render_recovery_section_desc(): void {
         echo '<p>'
-            . esc_html__(
-                'If the Login Page is wrong or broken, use this key to reach the standard '
-                . 'WordPress login. Open wp-login.php with ?phum_bypass= followed by the key. '
-                . 'Treat the key like a password: anyone with it can open the standard login form.',
-                'phum'
-            )
+            . esc_html__( 'If the Login Page is wrong or broken, use this key to reach the standard WordPress login. Open wp-login.php with ?phum_bypass= followed by the key. Treat the key like a password: anyone with it can open the standard login form.', 'phum' )
             . '</p>';
     }
 
@@ -238,11 +236,10 @@ class PHUM_Admin {
     public function render_recovery_key_field(): void {
         $key         = (string) get_option( PHUM_BYPASS_KEY_OPTION, '' );
         $example_url = wp_login_url() . '?' . self::BYPASS_PARAM_NAME . '=[key]';
-
-        $confirm = esc_attr( sprintf(
+        $confirm     = sprintf(
             'return confirm(%s);',
             wp_json_encode( __( 'Regenerate the recovery key? The current key and any open bypass sessions will stop working.', 'phum' ) )
-        ) );
+        );
         ?>
         <input
             type="text"
@@ -259,18 +256,20 @@ class PHUM_Admin {
             form="phum-regenerate-form"
             class="button"
             style="background:#d63638;border-color:#b32d2e;color:#fff;"
-            onclick="<?php echo $confirm; ?>"
+            onclick="<?php echo esc_attr( $confirm ); ?>"
         >
             <?php esc_html_e( 'Regenerate', 'phum' ); ?>
         </button>
         <span id="phum-copy-status" aria-live="polite"></span>
         <p class="description">
             <?php
-            echo esc_html( sprintf(
+            echo esc_html(
+                sprintf(
                 /* translators: %s: example recovery URL. */
-                __( 'Example: %s', 'phum' ),
-                $example_url
-            ) );
+                    __( 'Example: %s', 'phum' ),
+                    $example_url
+                )
+            );
             ?>
         </p>
 
@@ -288,19 +287,19 @@ class PHUM_Admin {
      * @return void
      */
     public function render_page_select_field( array $args ): void {
-        $options  = (array) get_option( PHUM_OPTIONS_KEY, [] );
+        $options  = (array) get_option( PHUM_OPTIONS_KEY, array() );
         $key      = $args['option_key'];
         $selected = isset( $options[ $key ] ) ? (int) $options[ $key ] : 0;
-        $id       = esc_attr( $args['label_for'] );
-        $name     = esc_attr( PHUM_OPTIONS_KEY . '[' . $key . ']' );
 
-        $pages = get_pages( [
-            'sort_column' => 'post_title',
-            'sort_order'  => 'ASC',
-            'post_status' => 'publish',
-        ] );
+        $pages = get_pages(
+            array(
+				'sort_column' => 'post_title',
+				'sort_order'  => 'ASC',
+				'post_status' => 'publish',
+            )
+        );
         ?>
-        <select id="<?php echo $id; ?>" name="<?php echo $name; ?>">
+        <select id="<?php echo esc_attr( $args['label_for'] ); ?>" name="<?php echo esc_attr( PHUM_OPTIONS_KEY . '[' . $key . ']' ); ?>">
             <option value="0"><?php esc_html_e( '— Select a page —', 'phum' ); ?></option>
             <?php foreach ( $pages as $page ) : ?>
                 <option value="<?php echo esc_attr( $page->ID ); ?>" <?php selected( $selected, $page->ID ); ?>>

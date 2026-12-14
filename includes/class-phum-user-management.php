@@ -13,6 +13,9 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
+/**
+ * Core plugin class. Loads dependencies and registers hooks.
+ */
 class PHUM_User_Management {
 
     /**
@@ -32,9 +35,9 @@ class PHUM_User_Management {
     /**
      * Account link shortcode handler.
      *
-     * @var PHUM_Account_Link
+     * @var PHUM_User_Menu
      */
-    private PHUM_Account_Link $account_link;
+    private PHUM_User_Menu $user_menu;
 
     // ── Boot ─────────────────────────────────────────────────────────────────
 
@@ -53,15 +56,15 @@ class PHUM_User_Management {
     private function load_dependencies(): void {
 
         // Admin handler.
-        require_once PHUM_DIR . 'includes/class-admin.php';
+        require_once PHUM_DIR . 'includes/class-phum-admin.php';
 
         // Feature classes.
-        require_once PHUM_DIR . 'includes/class-login-redirect.php';
-        require_once PHUM_DIR . 'includes/class-account-link.php';
+        require_once PHUM_DIR . 'includes/class-phum-login-redirect.php';
+        require_once PHUM_DIR . 'includes/class-phum-user-menu.php';
 
         $this->admin          = new PHUM_Admin();
         $this->login_redirect = new PHUM_Login_Redirect();
-        $this->account_link   = new PHUM_Account_Link();
+        $this->user_menu      = new PHUM_User_Menu();
     }
 
     // ── Hook registration ────────────────────────────────────────────────────
@@ -75,7 +78,7 @@ class PHUM_User_Management {
 
         // ── Login Redirect ─────────────────────────────────────────────────
         // Priority 1 fires early, before most other plugins can interfere.
-        add_action( 'init', [ $this->login_redirect, 'redirect_login_page' ], 1 );
+        add_action( 'init', array( $this->login_redirect, 'redirect_login_page' ), 1 );
     }
 
     /**
@@ -86,18 +89,18 @@ class PHUM_User_Management {
     private function define_admin_hooks(): void {
 
         // ── Settings page ─────────────────────────────────────────────────
-        add_action( 'admin_menu', [ $this->admin, 'add_admin_menu' ] );
+        add_action( 'admin_menu', array( $this->admin, 'add_admin_menu' ) );
 
         // ── Settings API ──────────────────────────────────────────────────
-        add_action( 'admin_init', [ $this->admin, 'register_settings' ] );
+        add_action( 'admin_init', array( $this->admin, 'register_settings' ) );
 
         // ── Recovery key regeneration ─────────────────────────────────────
-        add_action( 'admin_post_phum_regenerate_key', [ $this->admin, 'handle_regenerate_key' ] );
+        add_action( 'admin_post_phum_regenerate_key', array( $this->admin, 'handle_regenerate_key' ) );
 
         // ── Plugin list "Settings" quick-link ─────────────────────────────
         add_filter(
             'plugin_action_links_' . PHUM_BASE,
-            [ $this->admin, 'add_action_links' ]
+            array( $this->admin, 'add_action_links' )
         );
     }
 
@@ -110,7 +113,7 @@ class PHUM_User_Management {
 
         // ── Account Link shortcode ─────────────────────────────────────────
         // Shortcodes must be registered on init, not directly in the constructor.
-        add_action( 'init', [ $this->account_link, 'register' ] );
+        add_action( 'init', array( $this->user_menu, 'register' ) );
     }
 
     // ── i18n ─────────────────────────────────────────────────────────────────
@@ -138,8 +141,8 @@ class PHUM_User_Management {
      * @return void
      */
     public function run(): void {
-        add_action( 'plugins_loaded', [ 'PHUM_Activator', 'maybe_upgrade' ] );
-        add_action( 'plugins_loaded', [ $this, 'load_textdomain' ] );
+        add_action( 'plugins_loaded', array( 'PHUM_Activator', 'maybe_upgrade' ) );
+        add_action( 'plugins_loaded', array( $this, 'load_textdomain' ) );
         $this->define_global_hooks();
         $this->define_admin_hooks();
         $this->define_public_hooks();

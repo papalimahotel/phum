@@ -6,7 +6,7 @@ logged-in account link on your site.
 It does three things:
 
 - **Login redirect:** sends visitors who open `wp-login.php` to a custom login page you design.
-- **Account link:** a `[phum_account_link]` shortcode that shows a login icon to logged-out visitors and the user's name to logged-in visitors.
+- **Account link:** a `[phum_user_menu]` shortcode that shows a login icon to logged-out visitors and the user's name to logged-in visitors.
 - **Settings:** a settings page under **Settings → PHUM** for choosing the pages these features use, and for the recovery key.
 
 Only WordPress's native login is supported. The plugin does not integrate with SSO or SAML providers.
@@ -44,7 +44,7 @@ If no Login Page is selected, or the selected page no longer exists, the redirec
 Place the shortcode wherever you want the account link to appear:
 
 ```
-[phum_account_link]
+[phum_user_menu]
 ```
 
 What visitors see:
@@ -57,13 +57,13 @@ What visitors see:
 Common places to add the shortcode:
 
 - **Block themes:** add a Shortcode block to the header template part.
-- **Classic themes:** add a Shortcode widget to a header widget area, or call `do_shortcode( '[phum_account_link]' )` in `header.php`.
+- **Classic themes:** add a Shortcode widget to a header widget area, or call `do_shortcode( '[phum_user_menu]' )` in `header.php`.
 
 The plugin outputs no CSS. Style the link with your theme. The classes are:
 
-- `.phum-account-link` on every link
-- `.phum-account-link--login` when logged out
-- `.phum-account-link--user` when logged in
+- `.phum-user-menu` on every link
+- `.phum-user-menu--login` when logged out
+- `.phum-user-menu--user` when logged in
 
 The icon is inline SVG, so logged-out visitors don't load any extra stylesheet. It uses the link's text colour.
 
@@ -121,7 +121,7 @@ phum/
 │   ├── class-phum.php           Loads classes and registers hooks
 │   ├── class-admin.php          Settings page, sanitization, recovery key
 │   ├── class-login-redirect.php Redirects wp-login.php, recovery bypass
-│   └── class-account-link.php   [phum_account_link] shortcode
+│   └── class-user-menu.php      [phum_user_menu] shortcode
 └── languages/
 ```
 
@@ -132,7 +132,7 @@ Settings are stored in one array under the `phum_options` key.
 | Key | Default | Purpose |
 |---|---|---|
 | `login_redirect_page_id` | `0` | Login Page: redirect target and logged-out icon link |
-| `account_link_account_page_id` | `0` | My Account Page: logged-in name link |
+| `user_menu_account_page_id` | `0` | My Account Page: logged-in name link |
 
 The defaults in `PHUM_Activator::default_options()` define the schema. Any option not listed there is discarded when settings are saved.
 

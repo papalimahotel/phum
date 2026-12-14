@@ -13,6 +13,9 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
+/**
+ * Deactivation callback and cleanup.
+ */
 class PHUM_Deactivator {
 
     /**
@@ -21,12 +24,6 @@ class PHUM_Deactivator {
      * @return void
      */
     public static function deactivate(): void {
-
-        // Cancel any scheduled cron events registered by this plugin.
-        // $timestamp = wp_next_scheduled( 'phum_scheduled_task' );
-        // if ( $timestamp ) {
-        //     wp_unschedule_event( $timestamp, 'phum_scheduled_task' );
-        // }
 
         // Clear cached/transient data.
         delete_transient( 'phum_cache' );
